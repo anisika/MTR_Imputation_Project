@@ -200,105 +200,37 @@ Best-performing representative from each major paradigm (**Total Matrix** scope,
 | Adaptation (Rules) | `FIREPlusPlusMTR` | #25 / `0.6234` | #28 / `0.7430` | #24 / `1.1484` |
 | Fair-Wrapped Control | `Wrapped KNN` | #59 / `0.6426` | #81 / `0.7959` | #97 / `1.2098` |
 
-### 3. Selected Visual Outputs
+### 3. Controlled Fair-Wrapped Ablation Summary
 
-**Multi-Metric Global Champion Profiles (26 Datasets, 10 Metrics + Log-Speed):**
+To separate wrapper structure from joint multi-target modeling, `KNN` and `MICE-Ridge` are evaluated inside the identical *K* = 3, *T* = 5 wrapper (`MTRImputerWrapper`):
 
-![Global 11-Axis Radar Profiles Across MCAR, MAR, and MNAR](plots_aggregated/fig_global_radar_champions.jpg)
-
-**Speed–Accuracy Pareto Frontier (26-Dataset Mean vs. High-Dimensional `scm1d`):**
-
-![Global and High-Dimensional Speed-Accuracy Pareto Frontier](plots_aggregated/fig_global_pareto_frontier.jpg)
+| Method / Comparison | MCAR | MAR | MNAR |
+| :--- | :---: | :---: | :---: |
+| `Wrapped KNN` (Mean NRMSE<sub>mis</sub>) | `0.64` | `0.80` | `1.21` |
+| `Wrapped MICE-Ridge` (Mean NRMSE<sub>mis</sub>) | `0.63` | `0.72` | `1.17` |
+| `Native KNN` (Mean NRMSE<sub>mis</sub>) | `0.50` | `0.56` | `0.96` |
+| `Best Wrapped / MTR` (Mean NRMSE<sub>mis</sub>) | **`0.46`** | **`0.47`** | **`0.82`** |
+| **MSE Reduction vs. `Wrapped KNN`** *(all MTR / wrappers / deep)* | **43.5%** | **53.9%** | **51.2%** |
+| **1-Wasserstein Reduction vs. `Wrapped KNN`** | **45.9%** | **47.2%** | **46.3%** |
+| **MAE Reduction vs. `Wrapped KNN`** | **38.9%** | **43.2%** | **40.4%** |
 
 **Key Takeaways:**
-- Classical iterative solvers (`MICE`, `MissForest`) and `KNN` lead overall on low- and moderate-dimensional datasets, while `CIMImputer` stays in the global top five and climbs to **Rank 3 under MNAR** (`CIM (hgb)`).
-- On the speed–accuracy frontier, `SLEEC` anchors the sub-second regime (`< 1s`), `IBLRMTR` and `CIM (hgb)` occupy the middle trade-off zone, and `MICE` / `MissForest` anchor peak accuracy.
-- Inside the controlled *K* = 3 wrapper ablation, joint MTR lowers mean MSE by **26.6%–37.8%** over `Wrapped KNN` (**43.5%–53.9%** when including specialized wrappers and deep models).
+- Classical iterative solvers (`MICE`, `MissForest`) and `KNN` achieve the strongest global ranks on low- and moderate-dimensional tables, while `CIMImputer` remains in the global top five and climbs to **Rank 3 under MNAR** (`CIM (hgb)`).
+- On the speed–accuracy trade-off, `SLEEC` anchors the sub-second regime (`< 1s`), `IBLRMTR` and `CIM (hgb)` occupy the middle runtime zone, and `MICE` / `MissForest` anchor peak accuracy.
+- Within the shared *K* = 3 block wrapper, joint MTR reduces mean MSE by **26.6%–37.8%** relative to `Wrapped KNN` (**43.5%–53.9%** when including specialized wrappers and deep generative models).
 
-### 4. Complete Figure Gallery
+### 4. Included Output Tables & Figure Archives
 
-Click any section below to expand the remaining benchmark plots in [`plots_aggregated/`](plots_aggregated/) and [`Advanced_Global_Plots/`](Advanced_Global_Plots/):
+All quantitative tables and high-resolution figures are organized directly in the repository and Release `v1.0`:
 
-<details>
-<summary><strong>Global Stability, Controlled Ablation &amp; Cross-Mechanism Degradation (3 figures)</strong></summary>
-
-![Global Top-15 and 18 Subcategory Champions Stability under MCAR](plots_aggregated/fig_global_best_stability_mcar.jpg)
-*Top-15 global models and all 18 subcategory champions across 26 benchmarks under MCAR.*
-
-![Controlled Fair-Wrapped Ablation Gains](plots_aggregated/fig_ablation_gains.jpg)
-*Controlled fair-wrapped ablation error and relative reductions over Wrapped KNN across MCAR, MAR, and MNAR.*
-
-![Cross-Mechanism Degradation Slope](Advanced_Global_Plots/Global_Mechanism_Degradation_Slope.jpg)
-*Peer-relative normalized NRMSE slope across increasing missingness difficulty (MCAR &rarr; MAR &rarr; MNAR).*
-
-</details>
-
-<details>
-<summary><strong>High-Dimensional Case Study: scm1d (n = 9,803, p = 280) (3 figures)</strong></summary>
-
-![scm1d Top Champions Across MCAR, MAR, and MNAR](plots_aggregated/fig_scm1d_top_champions_mechanisms.jpg)
-*Cross-paradigm Top champions on scm1d across MCAR, MAR, and MNAR.*
-
-![scm1d 11-Metric Grouped Comparison Bars](plots_aggregated/fig_scm1d_multimetric_bars_mechanisms.jpg)
-*Six cross-paradigm leaders on scm1d across all 10 metrics plus global log-scale speed (Total Matrix scope).*
-
-![scm1d 11-Axis Multi-Metric Radar Profiles](plots_aggregated/fig_scm1d_best_radar_mechanisms.jpg)
-*Eleven-axis radar profiles for the six cross-paradigm leaders on scm1d (Total Matrix scope).*
-
-</details>
-
-<details>
-<summary><strong>Raincloud Stability Distributions: MCAR, MAR &amp; MNAR (3 figures)</strong></summary>
-
-![Raincloud Stability MCAR](Advanced_Global_Plots/MCAR/1_Raincloud_Stability_MCAR.jpg)
-*MCAR Raincloud stability across 26 datasets.*
-
-![Raincloud Stability MAR](Advanced_Global_Plots/MAR/1_Raincloud_Stability_MAR.jpg)
-*MAR Raincloud stability across 26 datasets.*
-
-![Raincloud Stability MNAR](Advanced_Global_Plots/MNAR/1_Raincloud_Stability_MNAR.jpg)
-*MNAR Raincloud stability across 26 datasets.*
-
-</details>
-
-<details>
-<summary><strong>Hierarchically Clustered Ordinal Rank Heatmaps: MCAR, MAR &amp; MNAR (3 figures)</strong></summary>
-
-![Clustered Rank Heatmap MCAR](Advanced_Global_Plots/MCAR/2_Clustered_Rank_Heatmap_MCAR.jpg)
-*MCAR dataset-specific ordinal rank heatmap (Rank 1 = best).*
-
-![Clustered Rank Heatmap MAR](Advanced_Global_Plots/MAR/2_Clustered_Rank_Heatmap_MAR.jpg)
-*MAR dataset-specific ordinal rank heatmap (Rank 1 = best).*
-
-![Clustered Rank Heatmap MNAR](Advanced_Global_Plots/MNAR/2_Clustered_Rank_Heatmap_MNAR.jpg)
-*MNAR dataset-specific ordinal rank heatmap (Rank 1 = best).*
-
-</details>
-
-<details>
-<summary><strong>Friedman–Nemenyi Critical Difference Diagrams: MCAR, MAR &amp; MNAR (6 figures)</strong></summary>
-
-| Mechanism | &alpha; = 0.05 | &alpha; = 0.10 |
-| :---: | :---: | :---: |
-| **MCAR** | ![Nemenyi CD MCAR 0.05](Advanced_Global_Plots/MCAR/3_Nemenyi_CD_Alpha_005_MCAR.jpg) | ![Nemenyi CD MCAR 0.10](Advanced_Global_Plots/MCAR/3_Nemenyi_CD_Alpha_01_MCAR.jpg) |
-| **MAR** | ![Nemenyi CD MAR 0.05](Advanced_Global_Plots/MAR/3_Nemenyi_CD_Alpha_005_MAR.jpg) | ![Nemenyi CD MAR 0.10](Advanced_Global_Plots/MAR/3_Nemenyi_CD_Alpha_01_MAR.jpg) |
-| **MNAR** | ![Nemenyi CD MNAR 0.05](Advanced_Global_Plots/MNAR/3_Nemenyi_CD_Alpha_005_MNAR.jpg) | ![Nemenyi CD MNAR 0.10](Advanced_Global_Plots/MNAR/3_Nemenyi_CD_Alpha_01_MNAR.jpg) |
-
-</details>
-
-<details>
-<summary><strong>Computational Scalability Trends: MCAR, MAR &amp; MNAR (3 figures)</strong></summary>
-
-![Scalability Trends MCAR](Advanced_Global_Plots/MCAR/4_Scalability_Trends_MCAR.jpg)
-*MCAR log-scale execution time across datasets ordered by size and dimensionality.*
-
-![Scalability Trends MAR](Advanced_Global_Plots/MAR/4_Scalability_Trends_MAR.jpg)
-*MAR log-scale execution time across datasets ordered by size and dimensionality.*
-
-![Scalability Trends MNAR](Advanced_Global_Plots/MNAR/4_Scalability_Trends_MNAR.jpg)
-*MNAR log-scale execution time across datasets ordered by size and dimensionality.*
-
-</details>
+| Output Artifact | Location | Contents |
+| :--- | :--- | :--- |
+| **Cross-Dataset Rankings** | [`Cross_Dataset_Rankings/`](Cross_Dataset_Rankings/) | 9 Excel workbooks across `MCAR`, `MAR`, `MNAR` &times; `IMPUTE_ONLY`, `TARGET`, `TOTAL` |
+| **Ablation Study Tables** | [`Ablation_Study_Results/`](Ablation_Study_Results/) | 3 Excel workbooks comparing native, wrapped controls, and best MTR across all 10 metrics |
+| **Consolidated Paper Figures** | [`plots_aggregated/`](plots_aggregated/) | 7 publication figures (stability, Pareto frontier, ablation, global & `scm1d` multi-metric bars and radars) |
+| **Global Diagnostic Plots** | [`Advanced_Global_Plots/`](Advanced_Global_Plots/) | 16 figures (Raincloud stability, clustered rank heatmaps, Friedman–Nemenyi CD, scalability trends, mechanism slope) |
+| **Raw Per-Dataset Results** | [Release `v1.0`](https://github.com/anisika/MTR_Imputation_Project/releases/tag/v1.0) | `results_26datasets.zip` (130 files: 4-scope CSVs + 4-way Excel workbooks for all 26 datasets) |
+| **Per-Dataset Rankings** | [Release `v1.0`](https://github.com/anisika/MTR_Imputation_Project/releases/tag/v1.0) | `Rankings_26datasets.zip` (7,218 files: per-dataset global & subcategory CSV rankings and Top-N charts) |
 
 ---
 
@@ -432,7 +364,7 @@ print(evaluate_imputation_total(X_te_full, X_imp_cim, X_te_miss))
   note    = {Under review}
 }
 ```
- 
+
 ## License
 
 Released under the [MIT License](LICENSE).
