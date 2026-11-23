@@ -45,9 +45,7 @@ This repository evaluates Multi-Target Regression (MTR) as a unified framework f
 
 Supervised MTR architectures require complete `(X, Y)` training pairs and cannot process `NaN` entries directly. To adapt all 60+ adaptation and transformation models uniformly, we build [`MTRImputerWrapper`](src/mtr_models/imputation_wrappers/mtr_imputer.py) alongside the dedicated missingness-ordered cascade [`CIMImputer`](src/mtr_models/imputation_wrappers/cim_imputer.py):
 
-<p align="center">
-  <img src="assets/mtr_meta_imputation_architecture.png" alt="MTRImputerWrapper and CIMImputer Architecture" width="100%">
-</p>
+![MTRImputerWrapper and CIMImputer Architecture](assets/mtr_meta_imputation_architecture.png)
 
 1. **Column-Mean Warm Start:** Missing entries are initialized from training-split column means (or optional KNN warm start), removing `NaN` values without test-set leakage.
 2. **Variance-Filtered Correlation Clustering:** Active columns (&sigma;<sub>j</sub> &gt; 10<sup>&minus;8</sup>) are grouped into *K* = 3 correlated target blocks `{B1, B2, B3}` via K-Means on the absolute correlation matrix `|R|`.
@@ -206,15 +204,11 @@ Best-performing representative from each major paradigm (**Total Matrix** scope,
 
 **Multi-Metric Global Champion Profiles (26 Datasets, 10 Metrics + Log-Speed):**
 
-<p align="center">
-  <img src="plots_aggregated/fig_global_radar_champions.jpg" alt="Global 11-Axis Radar Profiles Across MCAR, MAR, and MNAR" width="98%">
-</p>
+![Global 11-Axis Radar Profiles Across MCAR, MAR, and MNAR](plots_aggregated/fig_global_radar_champions.jpg)
 
 **Speed–Accuracy Pareto Frontier (26-Dataset Mean vs. High-Dimensional `scm1d`):**
 
-<p align="center">
-  <img src="plots_aggregated/fig_global_pareto_frontier.jpg" alt="Global and High-Dimensional Speed-Accuracy Pareto Frontier" width="98%">
-</p>
+![Global and High-Dimensional Speed-Accuracy Pareto Frontier](plots_aggregated/fig_global_pareto_frontier.jpg)
 
 **Key Takeaways:**
 - Classical iterative solvers (`MICE`, `MissForest`) and `KNN` lead overall on low- and moderate-dimensional datasets, while `CIMImputer` stays in the global top five and climbs to **Rank 3 under MNAR** (`CIM (hgb)`).
@@ -223,116 +217,86 @@ Best-performing representative from each major paradigm (**Total Matrix** scope,
 
 ### 4. Complete Figure Gallery
 
-Click any section below to inspect the full set of benchmark plots included in this repository (`plots_aggregated/` and `Advanced_Global_Plots/`):
+Click any section below to expand the remaining benchmark plots in [`plots_aggregated/`](plots_aggregated/) and [`Advanced_Global_Plots/`](Advanced_Global_Plots/):
 
 <details>
-<summary><strong>Global Stability, Controlled Ablation & Cross-Mechanism Degradation (3 figures)</strong></summary>
+<summary><strong>Global Stability, Controlled Ablation &amp; Cross-Mechanism Degradation (3 figures)</strong></summary>
 
-<p align="center">
-  <img src="plots_aggregated/fig_global_best_stability_mcar.jpg" alt="Global Top-15 and 18 Subcategory Champions Stability under MCAR" width="96%"><br>
-  <em>Top-15 global models and all 18 subcategory champions across 26 benchmarks under MCAR.</em>
-</p>
+![Global Top-15 and 18 Subcategory Champions Stability under MCAR](plots_aggregated/fig_global_best_stability_mcar.jpg)
+*Top-15 global models and all 18 subcategory champions across 26 benchmarks under MCAR.*
 
-<p align="center">
-  <img src="plots_aggregated/fig_ablation_gains.jpg" alt="Controlled Fair-Wrapped Ablation Gains" width="96%"><br>
-  <em>Controlled fair-wrapped ablation error and relative reductions over Wrapped KNN across MCAR, MAR, and MNAR.</em>
-</p>
+![Controlled Fair-Wrapped Ablation Gains](plots_aggregated/fig_ablation_gains.jpg)
+*Controlled fair-wrapped ablation error and relative reductions over Wrapped KNN across MCAR, MAR, and MNAR.*
 
-<p align="center">
-  <img src="Advanced_Global_Plots/Global_Mechanism_Degradation_Slope.jpg" alt="Cross-Mechanism Degradation Slope" width="88%"><br>
-  <em>Peer-relative normalized NRMSE slope across increasing missingness difficulty (MCAR &rarr; MAR &rarr; MNAR).</em>
-</p>
+![Cross-Mechanism Degradation Slope](Advanced_Global_Plots/Global_Mechanism_Degradation_Slope.jpg)
+*Peer-relative normalized NRMSE slope across increasing missingness difficulty (MCAR &rarr; MAR &rarr; MNAR).*
 
 </details>
 
 <details>
 <summary><strong>High-Dimensional Case Study: scm1d (n = 9,803, p = 280) (3 figures)</strong></summary>
 
-<p align="center">
-  <img src="plots_aggregated/fig_scm1d_top_champions_mechanisms.jpg" alt="scm1d Top Champions Across MCAR, MAR, and MNAR" width="98%"><br>
-  <em>Cross-paradigm Top champions on scm1d across MCAR, MAR, and MNAR.</em>
-</p>
+![scm1d Top Champions Across MCAR, MAR, and MNAR](plots_aggregated/fig_scm1d_top_champions_mechanisms.jpg)
+*Cross-paradigm Top champions on scm1d across MCAR, MAR, and MNAR.*
 
-<p align="center">
-  <img src="plots_aggregated/fig_scm1d_multimetric_bars_mechanisms.jpg" alt="scm1d 11-Metric Grouped Comparison Bars" width="98%"><br>
-  <em>Six cross-paradigm leaders on scm1d across all 10 metrics plus global log-scale speed (Total Matrix scope).</em>
-</p>
+![scm1d 11-Metric Grouped Comparison Bars](plots_aggregated/fig_scm1d_multimetric_bars_mechanisms.jpg)
+*Six cross-paradigm leaders on scm1d across all 10 metrics plus global log-scale speed (Total Matrix scope).*
 
-<p align="center">
-  <img src="plots_aggregated/fig_scm1d_best_radar_mechanisms.jpg" alt="scm1d 11-Axis Multi-Metric Radar Profiles" width="98%"><br>
-  <em>Eleven-axis radar profiles for the six cross-paradigm leaders on scm1d (Total Matrix scope).</em>
-</p>
+![scm1d 11-Axis Multi-Metric Radar Profiles](plots_aggregated/fig_scm1d_best_radar_mechanisms.jpg)
+*Eleven-axis radar profiles for the six cross-paradigm leaders on scm1d (Total Matrix scope).*
 
 </details>
 
 <details>
-<summary><strong>Raincloud Stability Distributions: MCAR, MAR & MNAR (3 figures)</strong></summary>
+<summary><strong>Raincloud Stability Distributions: MCAR, MAR &amp; MNAR (3 figures)</strong></summary>
 
-<p align="center">
-  <img src="Advanced_Global_Plots/MCAR/1_Raincloud_Stability_MCAR.jpg" alt="Raincloud Stability MCAR" width="94%"><br>
-  <em>MCAR Raincloud stability across 26 datasets.</em>
-</p>
+![Raincloud Stability MCAR](Advanced_Global_Plots/MCAR/1_Raincloud_Stability_MCAR.jpg)
+*MCAR Raincloud stability across 26 datasets.*
 
-<p align="center">
-  <img src="Advanced_Global_Plots/MAR/1_Raincloud_Stability_MAR.jpg" alt="Raincloud Stability MAR" width="94%"><br>
-  <em>MAR Raincloud stability across 26 datasets.</em>
-</p>
+![Raincloud Stability MAR](Advanced_Global_Plots/MAR/1_Raincloud_Stability_MAR.jpg)
+*MAR Raincloud stability across 26 datasets.*
 
-<p align="center">
-  <img src="Advanced_Global_Plots/MNAR/1_Raincloud_Stability_MNAR.jpg" alt="Raincloud Stability MNAR" width="94%"><br>
-  <em>MNAR Raincloud stability across 26 datasets.</em>
-</p>
+![Raincloud Stability MNAR](Advanced_Global_Plots/MNAR/1_Raincloud_Stability_MNAR.jpg)
+*MNAR Raincloud stability across 26 datasets.*
 
 </details>
 
 <details>
-<summary><strong>Hierarchically Clustered Ordinal Rank Heatmaps: MCAR, MAR & MNAR (3 figures)</strong></summary>
+<summary><strong>Hierarchically Clustered Ordinal Rank Heatmaps: MCAR, MAR &amp; MNAR (3 figures)</strong></summary>
 
-<p align="center">
-  <img src="Advanced_Global_Plots/MCAR/2_Clustered_Rank_Heatmap_MCAR.jpg" alt="Clustered Rank Heatmap MCAR" width="94%"><br>
-  <em>MCAR dataset-specific ordinal rank heatmap (Rank 1 = best).</em>
-</p>
+![Clustered Rank Heatmap MCAR](Advanced_Global_Plots/MCAR/2_Clustered_Rank_Heatmap_MCAR.jpg)
+*MCAR dataset-specific ordinal rank heatmap (Rank 1 = best).*
 
-<p align="center">
-  <img src="Advanced_Global_Plots/MAR/2_Clustered_Rank_Heatmap_MAR.jpg" alt="Clustered Rank Heatmap MAR" width="94%"><br>
-  <em>MAR dataset-specific ordinal rank heatmap (Rank 1 = best).</em>
-</p>
+![Clustered Rank Heatmap MAR](Advanced_Global_Plots/MAR/2_Clustered_Rank_Heatmap_MAR.jpg)
+*MAR dataset-specific ordinal rank heatmap (Rank 1 = best).*
 
-<p align="center">
-  <img src="Advanced_Global_Plots/MNAR/2_Clustered_Rank_Heatmap_MNAR.jpg" alt="Clustered Rank Heatmap MNAR" width="94%"><br>
-  <em>MNAR dataset-specific ordinal rank heatmap (Rank 1 = best).</em>
-</p>
+![Clustered Rank Heatmap MNAR](Advanced_Global_Plots/MNAR/2_Clustered_Rank_Heatmap_MNAR.jpg)
+*MNAR dataset-specific ordinal rank heatmap (Rank 1 = best).*
 
 </details>
 
 <details>
-<summary><strong>Friedman–Nemenyi Critical Difference Diagrams: MCAR, MAR & MNAR (6 figures)</strong></summary>
+<summary><strong>Friedman–Nemenyi Critical Difference Diagrams: MCAR, MAR &amp; MNAR (6 figures)</strong></summary>
 
 | Mechanism | &alpha; = 0.05 | &alpha; = 0.10 |
 | :---: | :---: | :---: |
-| **MCAR** | <img src="Advanced_Global_Plots/MCAR/3_Nemenyi_CD_Alpha_005_MCAR.jpg" alt="Nemenyi CD MCAR 0.05" width="100%"> | <img src="Advanced_Global_Plots/MCAR/3_Nemenyi_CD_Alpha_01_MCAR.jpg" alt="Nemenyi CD MCAR 0.10" width="100%"> |
-| **MAR** | <img src="Advanced_Global_Plots/MAR/3_Nemenyi_CD_Alpha_005_MAR.jpg" alt="Nemenyi CD MAR 0.05" width="100%"> | <img src="Advanced_Global_Plots/MAR/3_Nemenyi_CD_Alpha_01_MAR.jpg" alt="Nemenyi CD MAR 0.10" width="100%"> |
-| **MNAR** | <img src="Advanced_Global_Plots/MNAR/3_Nemenyi_CD_Alpha_005_MNAR.jpg" alt="Nemenyi CD MNAR 0.05" width="100%"> | <img src="Advanced_Global_Plots/MNAR/3_Nemenyi_CD_Alpha_01_MNAR.jpg" alt="Nemenyi CD MNAR 0.10" width="100%"> |
+| **MCAR** | ![Nemenyi CD MCAR 0.05](Advanced_Global_Plots/MCAR/3_Nemenyi_CD_Alpha_005_MCAR.jpg) | ![Nemenyi CD MCAR 0.10](Advanced_Global_Plots/MCAR/3_Nemenyi_CD_Alpha_01_MCAR.jpg) |
+| **MAR** | ![Nemenyi CD MAR 0.05](Advanced_Global_Plots/MAR/3_Nemenyi_CD_Alpha_005_MAR.jpg) | ![Nemenyi CD MAR 0.10](Advanced_Global_Plots/MAR/3_Nemenyi_CD_Alpha_01_MAR.jpg) |
+| **MNAR** | ![Nemenyi CD MNAR 0.05](Advanced_Global_Plots/MNAR/3_Nemenyi_CD_Alpha_005_MNAR.jpg) | ![Nemenyi CD MNAR 0.10](Advanced_Global_Plots/MNAR/3_Nemenyi_CD_Alpha_01_MNAR.jpg) |
 
 </details>
 
 <details>
-<summary><strong>Computational Scalability Trends: MCAR, MAR & MNAR (3 figures)</strong></summary>
+<summary><strong>Computational Scalability Trends: MCAR, MAR &amp; MNAR (3 figures)</strong></summary>
 
-<p align="center">
-  <img src="Advanced_Global_Plots/MCAR/4_Scalability_Trends_MCAR.jpg" alt="Scalability Trends MCAR" width="94%"><br>
-  <em>MCAR log-scale execution time across datasets ordered by size and dimensionality.</em>
-</p>
+![Scalability Trends MCAR](Advanced_Global_Plots/MCAR/4_Scalability_Trends_MCAR.jpg)
+*MCAR log-scale execution time across datasets ordered by size and dimensionality.*
 
-<p align="center">
-  <img src="Advanced_Global_Plots/MAR/4_Scalability_Trends_MAR.jpg" alt="Scalability Trends MAR" width="94%"><br>
-  <em>MAR log-scale execution time across datasets ordered by size and dimensionality.</em>
-</p>
+![Scalability Trends MAR](Advanced_Global_Plots/MAR/4_Scalability_Trends_MAR.jpg)
+*MAR log-scale execution time across datasets ordered by size and dimensionality.*
 
-<p align="center">
-  <img src="Advanced_Global_Plots/MNAR/4_Scalability_Trends_MNAR.jpg" alt="Scalability Trends MNAR" width="94%"><br>
-  <em>MNAR log-scale execution time across datasets ordered by size and dimensionality.</em>
-</p>
+![Scalability Trends MNAR](Advanced_Global_Plots/MNAR/4_Scalability_Trends_MNAR.jpg)
+*MNAR log-scale execution time across datasets ordered by size and dimensionality.*
 
 </details>
 
