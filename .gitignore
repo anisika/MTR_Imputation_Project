@@ -1,0 +1,46 @@
+# ==============================================================================
+# Python & IDE Artifacts
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ==============================================================================
+# Large Raw Outputs, Local Scratch Files & Bulk Figures (Use Releases / Zenodo)
+# ==============================================================================
+all_results_merged.txt
+all_project_codes.txt
+code.ipynb
+references.bib
+*.code-workspace
+results/
+results_classic/
+plots/
+plots_distributions/
+Rankings/
+datasets/
+Paper_Figures_Output/
+pdf/
+pdfs/
+
+# ==============================================================================
+# Manuscript Sources, Compiled PDFs, LaTeX Build Files, and Archives
+# ==============================================================================
+*.pdf
+*.tex
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.zip
+*.tar.gz

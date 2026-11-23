@@ -1,0 +1,28 @@
+{
+    "rf": {
+        "n_estimators": 50,
+        "max_depth": 12,
+        "min_samples_split": 2,
+        "min_samples_leaf": 2,
+        "max_features": "sqrt"
+    },
+    "dt": {
+        "max_depth": 9,
+        "min_samples_split": 4,
+        "min_samples_leaf": 6,
+        "max_features": 1.0,
+        "ccp_alpha": 0.0001804902642841954
+    },
+    "hgb": {
+        "max_iter": 47,
+        "max_depth": 3,
+        "learning_rate": 0.10981991345422361,
+        "min_samples_leaf": 12,
+        "l2_regularization": 1.855493094722628
+    },
+    "svr": {
+        "C": 10.931278652342968,
+        "epsilon": 0.0013674423418913214,
+        "gamma": "auto"
+    }
+}

@@ -1,0 +1,18 @@
+# Core Numerical & Tabular Stack
+numpy>=1.26.4
+pandas>=2.2.0
+scipy>=1.13.1
+scikit-learn>=1.6.1
+joblib>=1.4.0
+threadpoolctl>=3.5.0
+
+# Hyperparameter Optimization & Deep Learning Baselines / GPU MTR Models
+optuna>=4.0.0
+torch>=2.3.0
+
+# Visualization & Reporting
+matplotlib>=3.9.0
+seaborn>=0.13.2
+Pillow>=10.0.0
+openpyxl>=3.1.5
+xlsxwriter>=3.2.0
