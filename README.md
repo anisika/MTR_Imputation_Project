@@ -60,45 +60,32 @@ In parallel, [`CIMImputer`](src/mtr_models/imputation_wrappers/cim_imputer.py) s
 
 ## Model Taxonomy & Categorization
 
-All **154 evaluated configurations** (71 MTR/wrapper architectures + 11 baselines and controls) are organized into four macro-paradigms reflecting how each method models inter-attribute dependencies and handles missing data:
+All **154 evaluated configurations** (69 benchmarked MTR/wrapper families + 2 auxiliary implementations `GLOCAL`, `MRQ` + 11 baselines and ablation controls) are grouped into **four macro-paradigms** and **19 subcategories**. For transformation models marked **&times; 4**, each architecture is paired with all four Optuna-tuned base learners (`rf`, `dt`, `hgb`, `svr`):
 
-- **Baselines & Ablations (11 configs):** Spans univariate baselines (`Constant`, `Mean`), low-rank matrix completion (`SVD`, `SoftImpute`), iterative single-target solvers (`MICE`, `MissForest`), neighbor-based imputation (`KNN`), deep generative models (`DAE`, `GAIN`), and two fair-wrapped controls (`Wrapped KNN`, `Wrapped MICE-Ridge`) evaluated inside the exact *K* = 3 wrapper to separate wrapper overhead from joint MTR gains.
-- **Direct & Chained Imputation Wrappers (9 configs + `GLOCAL` aux.):** Methods designed directly for incomplete matrices without an external block wrapper, including missingness-ordered Chained Imputation Models (`CIM` paired with tuned `rf`, `dt`, `hgb`, `svr`), autoreplicative forests (`pARF`, `itARF`, `ditARF`, `ChARF`), and local embedding imputers (`SLEEC`).
-- **Algorithm Adaptation MTR (38 configs across 9 families):** Learners that natively predict multiple continuous targets in a single architecture—Instance-Based, Multi-Objective Trees, Rule Ensembles, Meta-Heuristics/Swarm, Probabilistic Graphical, Statistical Shrinkage, Neural Networks, Regularized Multi-Task, and Structured Kernel SVM—converted into imputers via `MTRImputerWrapper`.
-- **Problem Transformation MTR (96 configs across 4 families):** Meta-strategies that decompose multi-output regression into coupled single-target, chained, stacked, or subspace subproblems—One-vs-All (`BinaryRelevance`, `BRPlus`; `MRQ` aux.), Sequential & Probabilistic Chains, Ensembles & Stacking, and Label-Space Embeddings (`LIFTMTR`)—paired with Optuna-tuned base learners (`rf`, `dt`, `hgb`, `svr`).
+| Macro-Paradigm | Subcategory | Models | Source | Configs | Datasets |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| **Baselines & Ablations** (11) | Standard Baselines | `Constant`, `Mean`, `SVD`, `SoftImpute`, `MICE` | [`src/baselines.py`](src/baselines.py) | 5 | 26 |
+| | Fair Standard Baselines | `KNN`, `MissForest` | [`src/baselines.py`](src/baselines.py) | 2 | 26 |
+| | Deep Generative Baselines | `DAE`, `GAIN` | [`src/baselines.py`](src/baselines.py) | 2 | 21<sup>*</sup> |
+| | Fair-Wrapped Ablations | `Wrapped KNN`, `Wrapped MICE-Ridge` (*K*=3, *T*=5) | [`src/baselines.py`](src/baselines.py) | 2 | 26 |
+| **Direct & Chained Wrappers** (9) | Chained Imputation Models | `CIMImputer` &times; 4 (`rf`, `dt`, `hgb`, `svr`) | [`imputation_wrappers/`](src/mtr_models/imputation_wrappers/) | 4 | 26 |
+| | Autoreplicative & Embedded | `pARF`, `itARF`, `ditARF`, `ChARF`, `SLEEC` (`GLOCAL` aux.) | [`imputation_wrappers/`](src/mtr_models/imputation_wrappers/) | 5 | 26 |
+| **Algorithm Adaptation MTR** (38) | Instance-Based | `BRKNNMTR`, `BRWDkNN`, `IBLRMTR`, `LPKKNNMTR`, `NativeMTRKNN` | [`instance_based/`](src/mtr_models/adaptation_based/instance_based/) | 5 | 26 |
+| | Multi-Objective Trees | `ADTBoostMTR`, `CovarianceAwareMTRT`, `CovarianceAwareMTRF`, `FMTRT`, `LACOVAMTR`, `MLTreeMTR`, `MOBMTR`, `MORFMTR`, `PCTMTR` | [`trees/`](src/mtr_models/adaptation_based/trees/) | 9 | 26 |
+| | Rule Ensembles | `FIREMTR`, `FIREPlusPlusMTR`, `FIREROSMTR`, `PCRMTR` | [`rules/`](src/mtr_models/adaptation_based/rules/) | 4 | 26 |
+| | Meta-Heuristics & Swarm | `CLACMTR`, `GACCMTR`, `HGMTR`, `MLCACLMTR`, `MLKMPSOMTR`, `MULAMMTR` | [`meta_heuristics/`](src/mtr_models/adaptation_based/meta_heuristics/) | 6 | 26 |
+| | Probabilistic Graphical | `CMLMTR`, `PMMMTR`, `TNBCCMTR` (CPU); `CRBMMTR` (GPU) | [`probabilistic/`](src/mtr_models/adaptation_based/probabilistic/) | 4 | 26 / 21<sup>*</sup> |
+| | Statistical Shrinkage | `CWMTR`, `RRRMTR` | [`statistical/`](src/mtr_models/adaptation_based/statistical/) | 2 | 26 |
+| | Neural Networks | `BPMLLRegressor`, `MLPMTRRegressor`, `MLRBFRegressor` | [`neural_networks/`](src/mtr_models/adaptation_based/neural_networks/) | 3 | 21<sup>*</sup> |
+| | Regularized & Latent Multi-Task | `CMTLMTR`, `FCMTLMTR`, `LSML`, `MCUL` | [`regularized/`](src/mtr_models/adaptation_based/regularized/) | 4 | 21<sup>*</sup> |
+| | Structured Kernel SVM | `MTRSVR` | [`svm/`](src/mtr_models/adaptation_based/svm/) | 1 | 21<sup>*</sup> |
+| **Problem Transformation MTR** (96) | One-vs-All & Expansions | `BinaryRelevance` &times; 4, `BRPlus` &times; 4 (`MRQ` aux.) | [`ova/`](src/mtr_models/transformation_based/ova/) | 8 | 25–26 |
+| | Sequential & Prob. Chains | `RCRegressor` &times; 4, `ERCRegressor` &times; 4, `mmERCRegressor` &times; 4, `MhsERCRegressor` &times; 4, `MCRCRegressor` &times; 4, `PFRCRegressor` &times; 4, `SVRCCMTR`, `SVRRCMTR` | [`chains/`](src/mtr_models/transformation_based/chains/) / [`ensembles/`](src/mtr_models/transformation_based/ensembles/) | 26 | 24–26 |
+| | Stacking, Spaces & Context | `MultiTargetStackingRegressor` &times; 4, `MTR_WD_Stacking` &times; 4, `DRSMTR` &times; 4, `DSTARSMTR` &times; 4, `MOTCMTR` &times; 4, `MTASMTR` &times; 4, `PTSMTR` &times; 4, `SSTMTR` &times; 4, `TSFMTR` &times; 4, `EROSMTR` &times; 4, `RandomTargetSubspaces` &times; 4, `RandomLinearTargetCombinations` &times; 4, `RegressorTrellis` &times; 4, `SCMTR` &times; 4, `ETROSMTR`, `ROTFMTR` | [`ensembles/`](src/mtr_models/transformation_based/ensembles/) | 58 | 24–26 |
+| | Label-Space Embeddings | `LIFTMTR` &times; 4 | [`local/`](src/mtr_models/transformation_based/local/) | 4 | 26 |
+| **Total** | **19 Subcategories** | **69 Benchmarked MTR/Wrapper Families + 11 Controls (+2 Aux.)** | [`src/mtr_models/`](src/mtr_models/) | **154** | **21–26** |
 
-| Macro-Paradigm | Subcategories Included | Configs | Datasets |
-| :--- | :--- | :---: | :---: |
-| **Baselines & Ablations** | Standard (5), Fair Standard (2), Deep Generative (2), Fair-Wrapped Ablations (2) | 11 | 26 / 21<sup>*</sup> |
-| **Direct & Chained Wrappers** | Chained Imputation Models (4), Autoreplicative & Embedded (5; `GLOCAL` aux.) | 9 | 26 |
-| **Algorithm Adaptation MTR** | Trees (9), Meta-Heuristics (6), Instance (5), Rules (4), Probabilistic (4), Regularized (4), Neural (3), Statistical (2), SVM (1) | 38 | 26 / 21<sup>*</sup> |
-| **Problem Transformation MTR** | Ensembles & Stacking (58), Sequential & Prob. Chains (26), One-vs-All (8; `MRQ` aux.), Local Embeddings (4) | 96 | 24–26 |
-
-<sup>*</sup> Deep generative and GPU/spectral adaptation models (11 configurations) are evaluated on 21 datasets, omitting `atp1d`, `rf1`, `rf2`, `scm1d`, and `scm20d` due to quadratic kernel/Laplacian memory scaling.
-
-<details>
-<summary>Full 19-subcategory model catalog and source paths (all 154 configurations)</summary>
-
-| Paradigm | Subcategory | Models | Source Directory | Configs |
-| :--- | :--- | :--- | :--- | :---: |
-| Baselines | Standard & Fair | `Constant`, `Mean`, `SVD`, `SoftImpute`, `MICE`, `KNN`, `MissForest` | [`src/baselines.py`](src/baselines.py) | 7 |
-| Baselines | Deep & Fair-Wrapped | `DAE`, `GAIN`, `Wrapped KNN`, `Wrapped MICE-Ridge` | [`src/baselines.py`](src/baselines.py) | 4 |
-| Wrappers | Chained & Embedded | `CIM` (`rf`, `dt`, `hgb`, `svr`), `pARF`, `itARF`, `ditARF`, `ChARF`, `SLEEC` (`GLOCAL` aux.) | [`src/mtr_models/imputation_wrappers/`](src/mtr_models/imputation_wrappers/) | 9 |
-| Adaptation | Instance-Based | `BRKNNMTR`, `BRWDkNN`, `IBLRMTR`, `LPKKNNMTR`, `NativeMTRKNN` | [`src/mtr_models/adaptation_based/instance_based/`](src/mtr_models/adaptation_based/instance_based/) | 5 |
-| Adaptation | Multi-Objective Trees | `ADTBoostMTR`, `CovAwareMTRT/RF`, `FMTRT`, `LACOVAMTR`, `MLTreeMTR`, `MOBMTR`, `MORFMTR`, `PCTMTR` | [`src/mtr_models/adaptation_based/trees/`](src/mtr_models/adaptation_based/trees/) | 9 |
-| Adaptation | Rule Ensembles | `FIREMTR`, `FIREPlusPlusMTR`, `FIREROSMTR`, `PCRMTR` | [`src/mtr_models/adaptation_based/rules/`](src/mtr_models/adaptation_based/rules/) | 4 |
-| Adaptation | Meta-Heuristics | `CLACMTR`, `GACCMTR`, `HGMTR`, `MLCACLMTR`, `MLKMPSOMTR`, `MULAMMTR` | [`src/mtr_models/adaptation_based/meta_heuristics/`](src/mtr_models/adaptation_based/meta_heuristics/) | 6 |
-| Adaptation | Probabilistic | `CMLMTR`, `PMMMTR`, `TNBCCMTR`, `CRBMMTR` | [`src/mtr_models/adaptation_based/probabilistic/`](src/mtr_models/adaptation_based/probabilistic/) | 4 |
-| Adaptation | Statistical | `CWMTR`, `RRRMTR` | [`src/mtr_models/adaptation_based/statistical/`](src/mtr_models/adaptation_based/statistical/) | 2 |
-| Adaptation | Neural Networks | `BPMLLRegressor`, `MLPMTRRegressor`, `MLRBFRegressor` | [`src/mtr_models/adaptation_based/neural_networks/`](src/mtr_models/adaptation_based/neural_networks/) | 3 |
-| Adaptation | Regularized & Latent | `CMTLMTR`, `FCMTLMTR`, `LSML`, `MCUL` | [`src/mtr_models/adaptation_based/regularized/`](src/mtr_models/adaptation_based/regularized/) | 4 |
-| Adaptation | Kernel SVM | `MTRSVR` | [`src/mtr_models/adaptation_based/svm/`](src/mtr_models/adaptation_based/svm/) | 1 |
-| Transformation | One-vs-All | `BinaryRelevance`, `BRPlus` &times; 4 (`MRQ` aux.) | [`src/mtr_models/transformation_based/ova/`](src/mtr_models/transformation_based/ova/) | 8 |
-| Transformation | Chains | `RC`, `ERC`, `mmERC`, `MhsERC`, `MCRC`, `PFRC` &times; 4; `SVRCC`, `SVRRC` | [`src/mtr_models/transformation_based/chains/`](src/mtr_models/transformation_based/chains/) | 26 |
-| Transformation | Ensembles & Stacking | `MTS`, `MTR_WD_Stack`, `DRS`, `DSTARS`, `MOTC`, `MTAS`, `PTS`, `SST`, `TSF`, `EROS`, `RTS`, `RLTC`, `Trellis`, `SCMTR` &times; 4; `ETROS`, `ROTF` | [`src/mtr_models/transformation_based/ensembles/`](src/mtr_models/transformation_based/ensembles/) | 58 |
-| Transformation | Local Embeddings | `LIFTMTR` &times; 4 | [`src/mtr_models/transformation_based/local/`](src/mtr_models/transformation_based/local/) | 4 |
-
-</details>
+<sup>*</sup> Deep generative and GPU/spectral adaptation models (11 configurations) are evaluated on 21 datasets, omitting `atp1d`, `rf1`, `rf2`, `scm1d`, and `scm20d` due to quadratic kernel/Laplacian memory scaling. All Algorithm Adaptation and Problem Transformation MTR models are wrapped with [`MTRImputerWrapper`](src/mtr_models/imputation_wrappers/mtr_imputer.py) (*K* = 3, *T* = 5).
 
 ---
 
@@ -236,7 +223,7 @@ Best-performing representative from each major paradigm (**Total Matrix** scope,
 
 ### 4. Complete Figure Gallery
 
-Click any section below to inspect the full set of benchmark plots included in this repository (`plots_aggregated/` and `Q1_Advanced_Global_Plots/`):
+Click any section below to inspect the full set of benchmark plots included in this repository (`plots_aggregated/` and `Advanced_Global_Plots/`):
 
 <details>
 <summary><strong>Global Stability, Controlled Ablation & Cross-Mechanism Degradation (3 figures)</strong></summary>
@@ -252,7 +239,7 @@ Click any section below to inspect the full set of benchmark plots included in t
 </p>
 
 <p align="center">
-  <img src="Q1_Advanced_Global_Plots/Global_Mechanism_Degradation_Slope.jpg" alt="Cross-Mechanism Degradation Slope" width="88%"><br>
+  <img src="Advanced_Global_Plots/Global_Mechanism_Degradation_Slope.jpg" alt="Cross-Mechanism Degradation Slope" width="88%"><br>
   <em>Peer-relative normalized NRMSE slope across increasing missingness difficulty (MCAR &rarr; MAR &rarr; MNAR).</em>
 </p>
 
@@ -282,17 +269,17 @@ Click any section below to inspect the full set of benchmark plots included in t
 <summary><strong>Raincloud Stability Distributions: MCAR, MAR & MNAR (3 figures)</strong></summary>
 
 <p align="center">
-  <img src="Q1_Advanced_Global_Plots/MCAR/1_Raincloud_Stability_MCAR.jpg" alt="Raincloud Stability MCAR" width="94%"><br>
+  <img src="Advanced_Global_Plots/MCAR/1_Raincloud_Stability_MCAR.jpg" alt="Raincloud Stability MCAR" width="94%"><br>
   <em>MCAR Raincloud stability across 26 datasets.</em>
 </p>
 
 <p align="center">
-  <img src="Q1_Advanced_Global_Plots/MAR/1_Raincloud_Stability_MAR.jpg" alt="Raincloud Stability MAR" width="94%"><br>
+  <img src="Advanced_Global_Plots/MAR/1_Raincloud_Stability_MAR.jpg" alt="Raincloud Stability MAR" width="94%"><br>
   <em>MAR Raincloud stability across 26 datasets.</em>
 </p>
 
 <p align="center">
-  <img src="Q1_Advanced_Global_Plots/MNAR/1_Raincloud_Stability_MNAR.jpg" alt="Raincloud Stability MNAR" width="94%"><br>
+  <img src="Advanced_Global_Plots/MNAR/1_Raincloud_Stability_MNAR.jpg" alt="Raincloud Stability MNAR" width="94%"><br>
   <em>MNAR Raincloud stability across 26 datasets.</em>
 </p>
 
@@ -302,17 +289,17 @@ Click any section below to inspect the full set of benchmark plots included in t
 <summary><strong>Hierarchically Clustered Ordinal Rank Heatmaps: MCAR, MAR & MNAR (3 figures)</strong></summary>
 
 <p align="center">
-  <img src="Q1_Advanced_Global_Plots/MCAR/2_Clustered_Rank_Heatmap_MCAR.jpg" alt="Clustered Rank Heatmap MCAR" width="94%"><br>
+  <img src="Advanced_Global_Plots/MCAR/2_Clustered_Rank_Heatmap_MCAR.jpg" alt="Clustered Rank Heatmap MCAR" width="94%"><br>
   <em>MCAR dataset-specific ordinal rank heatmap (Rank 1 = best).</em>
 </p>
 
 <p align="center">
-  <img src="Q1_Advanced_Global_Plots/MAR/2_Clustered_Rank_Heatmap_MAR.jpg" alt="Clustered Rank Heatmap MAR" width="94%"><br>
+  <img src="Advanced_Global_Plots/MAR/2_Clustered_Rank_Heatmap_MAR.jpg" alt="Clustered Rank Heatmap MAR" width="94%"><br>
   <em>MAR dataset-specific ordinal rank heatmap (Rank 1 = best).</em>
 </p>
 
 <p align="center">
-  <img src="Q1_Advanced_Global_Plots/MNAR/2_Clustered_Rank_Heatmap_MNAR.jpg" alt="Clustered Rank Heatmap MNAR" width="94%"><br>
+  <img src="Advanced_Global_Plots/MNAR/2_Clustered_Rank_Heatmap_MNAR.jpg" alt="Clustered Rank Heatmap MNAR" width="94%"><br>
   <em>MNAR dataset-specific ordinal rank heatmap (Rank 1 = best).</em>
 </p>
 
@@ -323,9 +310,9 @@ Click any section below to inspect the full set of benchmark plots included in t
 
 | Mechanism | &alpha; = 0.05 | &alpha; = 0.10 |
 | :---: | :---: | :---: |
-| **MCAR** | <img src="Q1_Advanced_Global_Plots/MCAR/3_Nemenyi_CD_Alpha_005_MCAR.jpg" alt="Nemenyi CD MCAR 0.05" width="100%"> | <img src="Q1_Advanced_Global_Plots/MCAR/3_Nemenyi_CD_Alpha_01_MCAR.jpg" alt="Nemenyi CD MCAR 0.10" width="100%"> |
-| **MAR** | <img src="Q1_Advanced_Global_Plots/MAR/3_Nemenyi_CD_Alpha_005_MAR.jpg" alt="Nemenyi CD MAR 0.05" width="100%"> | <img src="Q1_Advanced_Global_Plots/MAR/3_Nemenyi_CD_Alpha_01_MAR.jpg" alt="Nemenyi CD MAR 0.10" width="100%"> |
-| **MNAR** | <img src="Q1_Advanced_Global_Plots/MNAR/3_Nemenyi_CD_Alpha_005_MNAR.jpg" alt="Nemenyi CD MNAR 0.05" width="100%"> | <img src="Q1_Advanced_Global_Plots/MNAR/3_Nemenyi_CD_Alpha_01_MNAR.jpg" alt="Nemenyi CD MNAR 0.10" width="100%"> |
+| **MCAR** | <img src="Advanced_Global_Plots/MCAR/3_Nemenyi_CD_Alpha_005_MCAR.jpg" alt="Nemenyi CD MCAR 0.05" width="100%"> | <img src="Advanced_Global_Plots/MCAR/3_Nemenyi_CD_Alpha_01_MCAR.jpg" alt="Nemenyi CD MCAR 0.10" width="100%"> |
+| **MAR** | <img src="Advanced_Global_Plots/MAR/3_Nemenyi_CD_Alpha_005_MAR.jpg" alt="Nemenyi CD MAR 0.05" width="100%"> | <img src="Advanced_Global_Plots/MAR/3_Nemenyi_CD_Alpha_01_MAR.jpg" alt="Nemenyi CD MAR 0.10" width="100%"> |
+| **MNAR** | <img src="Advanced_Global_Plots/MNAR/3_Nemenyi_CD_Alpha_005_MNAR.jpg" alt="Nemenyi CD MNAR 0.05" width="100%"> | <img src="Advanced_Global_Plots/MNAR/3_Nemenyi_CD_Alpha_01_MNAR.jpg" alt="Nemenyi CD MNAR 0.10" width="100%"> |
 
 </details>
 
@@ -333,17 +320,17 @@ Click any section below to inspect the full set of benchmark plots included in t
 <summary><strong>Computational Scalability Trends: MCAR, MAR & MNAR (3 figures)</strong></summary>
 
 <p align="center">
-  <img src="Q1_Advanced_Global_Plots/MCAR/4_Scalability_Trends_MCAR.jpg" alt="Scalability Trends MCAR" width="94%"><br>
+  <img src="Advanced_Global_Plots/MCAR/4_Scalability_Trends_MCAR.jpg" alt="Scalability Trends MCAR" width="94%"><br>
   <em>MCAR log-scale execution time across datasets ordered by size and dimensionality.</em>
 </p>
 
 <p align="center">
-  <img src="Q1_Advanced_Global_Plots/MAR/4_Scalability_Trends_MAR.jpg" alt="Scalability Trends MAR" width="94%"><br>
+  <img src="Advanced_Global_Plots/MAR/4_Scalability_Trends_MAR.jpg" alt="Scalability Trends MAR" width="94%"><br>
   <em>MAR log-scale execution time across datasets ordered by size and dimensionality.</em>
 </p>
 
 <p align="center">
-  <img src="Q1_Advanced_Global_Plots/MNAR/4_Scalability_Trends_MNAR.jpg" alt="Scalability Trends MNAR" width="94%"><br>
+  <img src="Advanced_Global_Plots/MNAR/4_Scalability_Trends_MNAR.jpg" alt="Scalability Trends MNAR" width="94%"><br>
   <em>MNAR log-scale execution time across datasets ordered by size and dimensionality.</em>
 </p>
 
@@ -393,7 +380,7 @@ MTR_Imputation_Project/
 ├── Cross_Dataset_Rankings/
 ├── Ablation_Study_Results/
 ├── plots_aggregated/
-└── Q1_Advanced_Global_Plots/
+└── Advanced_Global_Plots/
 ```
 
 | Path | Description |
@@ -409,7 +396,7 @@ MTR_Imputation_Project/
 | [`Cross_Dataset_Rankings/`](Cross_Dataset_Rankings/) | Aggregated 26-dataset ranking workbooks across MCAR, MAR, MNAR (9 `.xlsx` files) |
 | [`Ablation_Study_Results/`](Ablation_Study_Results/) | Fair-wrapped ablation comparisons across 3 scopes (3 `.xlsx` files) |
 | [`plots_aggregated/`](plots_aggregated/) | Consolidated paper figures (stability, Pareto front, multi-metric bars, 11-axis radars) |
-| [`Q1_Advanced_Global_Plots/`](Q1_Advanced_Global_Plots/) | Raincloud distributions, clustered rank heatmaps, Nemenyi CD diagrams, scalability curves |
+| [`Advanced_Global_Plots/`](Advanced_Global_Plots/) | Raincloud distributions, clustered rank heatmaps, Nemenyi CD diagrams, scalability curves |
 
 ---
 
